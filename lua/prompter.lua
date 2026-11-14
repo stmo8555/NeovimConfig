@@ -83,22 +83,22 @@ local function copy_ref(opts)
 end
 
 -- normal mode: copy the relative file path
-vim.keymap.set("n", "<leader>cp", function()
+vim.keymap.set("n", "<leader>ap", function()
     copy_ref({})
 end, { desc = "Copy relative file path" })
 
 -- visual mode: copy the relative file path plus the selected line range
-vim.keymap.set("v", "<leader>cp", function()
+vim.keymap.set("v", "<leader>ap", function()
     copy_ref({ visual = true })
 end, { desc = "Copy relative file path with line range" })
 
 -- normal mode: copy the full file path
-vim.keymap.set("n", "<leader>cP", function()
+vim.keymap.set("n", "<leader>aP", function()
     copy_ref({ full_path = true })
 end, { desc = "Copy full file path" })
 
 -- visual mode: copy the full file path plus the selected line range
-vim.keymap.set("v", "<leader>cP", function()
+vim.keymap.set("v", "<leader>aP", function()
     copy_ref({ visual = true, full_path = true })
 end, { desc = "Copy full file path with line range" })
 
@@ -190,10 +190,10 @@ local function ask_claude(permission_mode, system_prompt)
 end
 
 
-vim.keymap.set("n", "<leader>ca", function()
+vim.keymap.set("n", "<leader>aa", function()
     ask_claude("default", QUICK_ANSWER_SYSTEM_PROMPT)
 end, { desc = "Ask Claude about clipboard" })
 
-vim.keymap.set("n", "<leader>cf", function()
+vim.keymap.set("n", "<leader>af", function()
     ask_claude("acceptEdits", QUICK_FIX_SYSTEM_PROMPT)
 end, { desc = "Ask Claude to fix clipboard" })

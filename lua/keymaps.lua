@@ -75,4 +75,12 @@ vim.keymap.set("n", "<leader>dd", function()
 	vim.cmd("copen")
 end, { silent = true })
 
+set('n', '<leader>c', function()
+    if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+        vim.cmd.cclose()
+    else
+        vim.cmd.copen()
+    end
+end, { silent = true, desc = 'Toggle quickfix list' })
+
 vim.keymap.set({ 'n', 'v', 'x' }, 'D', '"_d', { silent = true, desc = 'Delete without yanking' })
