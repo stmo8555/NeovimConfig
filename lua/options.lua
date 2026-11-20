@@ -4,7 +4,7 @@ vim.g.maplocalleader = ' '
 
 vim.o.winborder = "rounded"
 vim.o.number = true
-vim.o.signcolumn = 'yes'
+vim.o.signcolumn = 'no'
 vim.o.relativenumber = true
 vim.o.wrap = false
 vim.o.shiftwidth = 4

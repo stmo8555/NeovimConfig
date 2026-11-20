@@ -66,7 +66,7 @@ end
 
 -- Copy file path / selection reference for pasting into AI chats
 local function copy_ref(opts)
-    local path = vim.fn.expand(opts.full_path and "%:p" or "%:.")
+    local path = vim.fn.expand("%:p")
     local ref = path
 
     if opts.visual then
@@ -82,24 +82,14 @@ local function copy_ref(opts)
     prompt_for_note(ref)
 end
 
--- normal mode: copy the relative file path
+-- normal mode: copy the full file path
 vim.keymap.set("n", "<leader>ap", function()
     copy_ref({})
-end, { desc = "Copy relative file path" })
-
--- visual mode: copy the relative file path plus the selected line range
-vim.keymap.set("v", "<leader>ap", function()
-    copy_ref({ visual = true })
-end, { desc = "Copy relative file path with line range" })
-
--- normal mode: copy the full file path
-vim.keymap.set("n", "<leader>aP", function()
-    copy_ref({ full_path = true })
 end, { desc = "Copy full file path" })
 
 -- visual mode: copy the full file path plus the selected line range
-vim.keymap.set("v", "<leader>aP", function()
-    copy_ref({ visual = true, full_path = true })
+vim.keymap.set("v", "<leader>ap", function()
+    copy_ref({ visual = true })
 end, { desc = "Copy full file path with line range" })
 
 local QUICK_ANSWER_SYSTEM_PROMPT = table.concat({
@@ -109,18 +99,17 @@ local QUICK_ANSWER_SYSTEM_PROMPT = table.concat({
     "Only handle tasks that are simple and can be answered or solved quickly:",
     "short factual questions, small mechanical fixes confined to the single file",
     "given in the prompt, quick explanations, trivial syntax lookups, etc.",
-    "Read tool calls are always pre-approved in this session -- call Read",
-    "directly, never ask the user to grant read permission.",
+    "Read files directly using your available tools.",
     "Never edit or write files yourself; just explain the answer or solution",
     "directly in your reply as plain text, not a formal plan.",
     "If your answer includes a concrete, mechanical fix, end your reply with",
-    "one extra line in exactly this format: <relative-file-path>[:start_line:end_line]",
+    "one extra line in exactly this format: <absolute-file-path>[:start_line:end_line]",
     "<imperative instruction of the fix> -- the same reference format produced",
     "by this editor's file-path-copy keymap -- so the user can reuse that line",
     "directly as the prompt for a separate fix assistant.",
     "If the request requires changes spanning multiple files, deep investigation,",
     "running tests, or any non-trivial reasoning, do not attempt it.",
-    "Instead, respond with exactly: \"Use claude code instead\"",
+    "Instead, respond with exactly: \"Use Codex interactively instead\"",
 }, " ")
 
 local QUICK_FIX_SYSTEM_PROMPT = table.concat({
@@ -129,17 +118,15 @@ local QUICK_FIX_SYSTEM_PROMPT = table.concat({
     "Only handle small mechanical fixes confined to the single file given in the",
     "prompt (e.g. renames, removing a parameter and updating its call sites,",
     "trivial syntax corrections, etc.).",
-    "Read tool calls are always pre-approved in this session -- call Read",
-    "directly, never ask the user to grant read permission.",
+    "Read files directly using your available tools.",
     "Apply the fix directly with your file-editing tools; do not just describe it.",
     "If the request requires changes spanning multiple files, deep investigation,",
     "running tests, or any non-trivial reasoning, do not attempt it and make no",
-    "edits. Instead, respond with exactly: \"Use claude code instead\"",
+    "edits. Instead, respond with exactly: \"Use Codex interactively instead\"",
 }, " ")
 
-local function ask_claude(permission_mode, system_prompt)
+local function ask_codex(sandbox_mode, system_prompt)
     local q = vim.trim(vim.fn.getreg("+"))
-    local models = { "haiku", "opus", "sonnet", "fable" }
     vim.cmd("vsplit")
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_win_set_buf(0, buf)
@@ -161,19 +148,19 @@ local function ask_claude(permission_mode, system_prompt)
     end
 
     local job = vim.fn.jobstart({
-        "claude",
-        "-p",
+        "codex",
+        "exec",
+        "--sandbox",
+        sandbox_mode,
+        "--color",
+        "never",
+        "-c",
+        "developer_instructions=" .. vim.json.encode(system_prompt),
+        "--",
         q,
-        "--permission-mode",
-        permission_mode,
-        "--system-prompt",
-        system_prompt,
-        "--model",
-        models[1],
     }, {
         stdin = "null",
         on_stdout = append,
-        on_stderr = append,
         on_exit = function()
             -- pick up edits made by the fix assistant
             vim.cmd("checktime")
@@ -191,9 +178,9 @@ end
 
 
 vim.keymap.set("n", "<leader>aa", function()
-    ask_claude("default", QUICK_ANSWER_SYSTEM_PROMPT)
-end, { desc = "Ask Claude about clipboard" })
+    ask_codex("read-only", QUICK_ANSWER_SYSTEM_PROMPT)
+end, { desc = "Ask Codex about clipboard" })
 
 vim.keymap.set("n", "<leader>af", function()
-    ask_claude("acceptEdits", QUICK_FIX_SYSTEM_PROMPT)
-end, { desc = "Ask Claude to fix clipboard" })
+    ask_codex("workspace-write", QUICK_FIX_SYSTEM_PROMPT)
+end, { desc = "Ask Codex to fix clipboard" })
