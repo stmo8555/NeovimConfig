@@ -74,6 +74,7 @@ local function pick_files()
 	vim.wo[res_win].cursorline = true
 
 	local in_buf = vim.api.nvim_create_buf(false, true)
+	vim.b[in_buf].completion = false -- Disable blink.cmp in the search input.
 	local in_win = vim.api.nvim_open_win(in_buf, true, {
 		relative = "editor", width = width, height = 1,
 		row = row, col = col, style = "minimal", border = "rounded",

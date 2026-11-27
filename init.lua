@@ -3,26 +3,19 @@ require("options")
 
 require('plugins.undotree')
 require('plugins.move')
-require('colorscheme')
 
 require("keymaps")
 require("prompter")
 
 
+vim.cmd.colorscheme("catppuccin")
+vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
 
 require("lsp")
 require("netrw")
+require("formatting")
 require("statusline")
 require("find")
 require("grep")
 require("autocommands")
-require("diagnostics")
-require("formatting")
-require("textobjects")
 
-vim.filetype.add({ extension = { gpr = "gpr" } })
--- keep Ada syntax highlighting for project files
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "gpr",
-  callback = function() vim.bo.syntax = "ada" end,
-})

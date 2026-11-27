@@ -75,7 +75,7 @@ local function copy_ref(opts)
         if start_line > end_line then
             start_line, end_line = end_line, start_line
         end
-        ref = path .. ":" .. start_line .. ":" .. end_line
+        ref = path .. ":" .. start_line .. "-" .. end_line
         vim.cmd("normal! \27")
     end
 
@@ -103,7 +103,7 @@ local QUICK_ANSWER_SYSTEM_PROMPT = table.concat({
     "Never edit or write files yourself; just explain the answer or solution",
     "directly in your reply as plain text, not a formal plan.",
     "If your answer includes a concrete, mechanical fix, end your reply with",
-    "one extra line in exactly this format: <absolute-file-path>[:start_line:end_line]",
+    "one extra line in exactly this format: <absolute-file-path>[:start_line-end_line]",
     "<imperative instruction of the fix> -- the same reference format produced",
     "by this editor's file-path-copy keymap -- so the user can reuse that line",
     "directly as the prompt for a separate fix assistant.",
