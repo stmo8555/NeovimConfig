@@ -8,6 +8,22 @@ auto('TextYankPost', {
     end,
 })
 
+auto("FileType", {
+    pattern = "qf",
+    callback = function(event)
+        vim.keymap.set("n", "dd", function()
+                local qf = vim.fn.getqflist()
+                local line = vim.fn.line(".")
+                table.remove(qf, line)
+                vim.fn.setqflist(qf, "r")
+                if #qf > 0 then
+                    vim.api.nvim_win_set_cursor(0, { math.min(line, #qf), 0 })
+                end
+            end,
+            { buffer = event.buf, desc = "Remove quickfix entry", })
+    end
+})
+
 auto('FileType', {
     group = vim.api.nvim_create_augroup('no_auto_comment', {}),
     callback = function()

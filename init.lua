@@ -5,22 +5,13 @@ require('plugins.oil')
 require('plugins.mini')
 require('plugins.lsp')
 require('plugins.java')
-require('plugins.autopair')
-require('plugins.winshift')
-require('plugins.autotag')
-require('plugins.aerial')
-require('plugins.dap')
-require('plugins.undotree')
-
 require('plugins.arena')
 require('arena').setup()
-
-vim.pack.add({ "https://github.com/junegunn/vim-peekaboo" })
-
 
 require("keymaps")
 require("prompter")
 require("autos")
+require("formatting")
 
 vim.api.nvim_create_autocmd('ColorScheme', {
   callback = function()
@@ -33,5 +24,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
     end
   end,
 })
-
 vim.cmd.colorscheme('catppuccin')
+
+vim.cmd("packadd nvim.undotree")
+vim.keymap.set('n', '<leader>u', vim.cmd.Undotree, { noremap = true })
