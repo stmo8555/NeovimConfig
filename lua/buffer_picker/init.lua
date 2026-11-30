@@ -3,6 +3,8 @@ local M = {}
 local attached = {}
 local stepper = 0
 local buffers_to_show = 5
+local main_buf = -1
+local plugin_window = -1
 
 local function file_name(buf, add_dir)
     local path = vim.api.nvim_buf_get_name(buf)
@@ -30,10 +32,13 @@ local function attach(buf)
         return
     end
 
+    stepper = stepper + 1
+
     local same_file_name = {}
     for key, val in pairs(attached) do
         if val.bufnr == buf then
-            return -- already in table
+            attached[key].order = stepper
+            return
         end
 
         if name == file_name(val.bufnr, false) then
@@ -42,7 +47,6 @@ local function attach(buf)
     end
 
     local val = { bufnr = buf, order = stepper }
-    stepper = stepper + 1
 
     if #same_file_name > 0 then
         for _, value in ipairs(same_file_name) do
@@ -55,7 +59,7 @@ local function attach(buf)
 
     attached[name] = val
 
-    if #attached > buffers_to_show then
+    if vim.tbl_count(attached) > buffers_to_show then
         local to_be_removed = nil
         for key, _ in pairs(attached) do
             if to_be_removed == nil then
@@ -75,24 +79,32 @@ local function attach(buf)
             else
                 attached[file_name(buf, false)] = nil
             end
+            print("detached")
         end,
     })
 end
-
-local plugin_window = -1
 
 function M.open()
     if vim.api.nvim_win_is_valid(plugin_window) then
         return
     end
 
+    main_buf = vim.api.nvim_get_current_buf()
+
     local plugin_buf = vim.api.nvim_create_buf(false, true)
     local max_val = 1
 
     local line = 0
-    for key, _ in pairs(attached) do
+    for key, val in pairs(attached) do
         max_val = math.max(max_val, vim.fn.strdisplaywidth(key))
         vim.api.nvim_buf_set_lines(plugin_buf, line, line + 1, false, { key })
+        if val.bufnr == main_buf then
+            local ns = vim.api.nvim_create_namespace("BufferPicker")
+            vim.api.nvim_buf_set_extmark(plugin_buf, ns, line, 0, {
+                sign_text = ">",
+                sign_hl_group = "CursorLineNr",
+            })
+        end
         line = line + 1
     end
     vim.bo[plugin_buf].modifiable = false
@@ -113,15 +125,17 @@ function M.open()
     }
 
     plugin_window = vim.api.nvim_open_win(plugin_buf, true, opts)
+    vim.wo[plugin_window].signcolumn = "yes:1"
+    local closure_variable = plugin_window
 
     vim.api.nvim_create_autocmd({ "WinLeave" }, {
         buffer = plugin_buf,
         callback = function()
             vim.schedule(function()
-                if not vim.api.nvim_win_is_valid(plugin_window) then
+                if not vim.api.nvim_win_is_valid(closure_variable) then
                     return
                 end
-                vim.api.nvim_win_close(plugin_window, true)
+                vim.api.nvim_win_close(closure_variable, true)
             end)
         end,
     })
@@ -135,12 +149,17 @@ function M.open()
     end, { buffer = plugin_buf, desc = "Enter buffer" })
 
     vim.keymap.set("n", "dd", function()
-        local row = vim.api.nvim_win_get_cursor(plugin_window)[1] - 1
+        local row_col = vim.api.nvim_win_get_cursor(plugin_window)
+        local row = row_col[1] - 1
+
         local name = vim.api.nvim_buf_get_lines(plugin_buf, row, row + 1, true)[1]
         vim.api.nvim_buf_delete(attached[name].bufnr, {})
 
         vim.api.nvim_win_close(plugin_window, true)
         M.open()
+
+        row_col[1] = math.max(1, row_col[1] - 1)
+        vim.api.nvim_win_set_cursor(plugin_window, row_col)
     end, { buffer = plugin_buf, desc = "Close buffer" })
 
     vim.keymap.set("n", "q", function()
@@ -176,4 +195,5 @@ function M.setup(opts)
     end, { desc = "Open buffer picker" })
 end
 
+M.setup()
 return M
