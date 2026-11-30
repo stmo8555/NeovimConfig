@@ -5,8 +5,6 @@ require('plugins.oil')
 require('plugins.mini')
 require('plugins.lsp')
 require('plugins.java')
-require('plugins.arena')
-require('arena').setup()
 
 require("keymaps")
 require("buffer_picker").setup()
