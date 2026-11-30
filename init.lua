@@ -9,20 +9,21 @@ require('plugins.arena')
 require('arena').setup()
 
 require("keymaps")
+require("buffer_picker").setup()
 require("prompter")
 require("autos")
 require("formatting")
 
 vim.api.nvim_create_autocmd('ColorScheme', {
-  callback = function()
-    for _, group in ipairs({
-      'Normal', 'NormalNC', 'NormalFloat', 'FloatBorder', 'SignColumn',
-      'EndOfBuffer', 'LineNr', 'FoldColumn', 'StatusLine', 'StatusLineNC',
-    }) do
-      vim.api.nvim_set_hl(0, group, vim.tbl_extend('force',
-        vim.api.nvim_get_hl(0, { name = group, link = false }), { bg = 'NONE' }))
-    end
-  end,
+    callback = function()
+        for _, group in ipairs({
+            'Normal', 'NormalNC', 'NormalFloat', 'FloatBorder', 'SignColumn',
+            'EndOfBuffer', 'LineNr', 'FoldColumn', 'StatusLine', 'StatusLineNC',
+        }) do
+            vim.api.nvim_set_hl(0, group, vim.tbl_extend('force',
+                vim.api.nvim_get_hl(0, { name = group, link = false }), { bg = 'NONE' }))
+        end
+    end,
 })
 vim.cmd.colorscheme('catppuccin')
 

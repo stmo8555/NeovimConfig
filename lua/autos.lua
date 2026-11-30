@@ -49,4 +49,11 @@ auto('BufLeave', {
 })
 
 auto('VimResized', { command = 'wincmd =' })
-auto('FileType', { pattern = 'help', command = 'wincmd L', })
+auto('BufWinEnter', {
+    desc = 'Move help windows to the far right',
+    callback = function(event)
+        if vim.bo[event.buf].buftype == 'help' and vim.api.nvim_get_current_buf() == event.buf then
+            vim.cmd('wincmd L')
+        end
+    end,
+})
