@@ -8,6 +8,8 @@ require('plugins.java')
 
 require("keymaps")
 require("buffer_picker").setup()
+vim.keymap.set("n", "<leader>r", ":RecentFile<cr>", {})
+
 require("prompter")
 require("autos")
 require("formatting")
