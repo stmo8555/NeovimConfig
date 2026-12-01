@@ -7,6 +7,8 @@ require('plugins.move')
 require("keymaps")
 require("prompter")
 
+require("buffer_picker").setup()
+vim.keymap.set("n", "<leader>r", ":RecentFile<cr>", {})
 
 vim.cmd.colorscheme("catppuccin")
 vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
