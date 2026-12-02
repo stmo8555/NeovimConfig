@@ -1,0 +1,10 @@
+vim.keymap.set({ "n" }, "<leader>si", function()
+    vim.snippet.expand("${1:variable} = ${1:variable} + 1$0")
+end, { noremap = true })
+vim.keymap.set({ "n" }, "<leader>sd", function()
+    vim.snippet.expand("${1:variable} = ${1:variable} - 1$0")
+end, { noremap = true })
+vim.keymap.set({ "n" }, "<leader>sp", function()
+    vim.snippet.expand("package is ${1:name}\nend ${1:name};$0")
+end, { noremap = true })
+
