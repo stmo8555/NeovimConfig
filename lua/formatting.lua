@@ -3,7 +3,7 @@ local M = {}
 -- User-configurable: filetype -> shell command (stdin/stdout)
 M.formatters = {
 	lua = "stylua -",
-	javascript = "prettier --stdin-filepath %",
+	javascript = "ruff --stdin-filepath %",
 	typescript = "prettier --stdin-filepath %",
 	typescriptreact = "prettier --stdin-filepath %",
 	json = "prettier --stdin-filepath %",

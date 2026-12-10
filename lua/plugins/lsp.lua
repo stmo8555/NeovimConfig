@@ -11,7 +11,15 @@ vim.pack.add({
         version = "v1"
     },
     "https://github.com/rafamadriz/friendly-snippets",
+    "https://github.com/stevearc/aerial.nvim",
 })
+
+require("aerial").setup()
+vim.keymap.set("n", "<leader>m", ":AerialToggle<cr>",{})
+
+vim.api.nvim_create_user_command("VimPackUpdate", function()
+    vim.pack.update()
+end, {})
 
 require('blink.cmp').setup({
     fuzzy = { implementation = "prefer_rust" },
@@ -66,6 +74,7 @@ local lsps = {
     "clangd",
     "neocmake",
     "jsonls",
+    "pylsp",
 }
 
 local mason_packages = {
@@ -79,6 +88,7 @@ local mason_packages = {
     "asm-lsp",
     "clangd",
     "htmx-lsp",
+    "python-lsp-server",
 }
 
 local registry = require "mason-registry"
@@ -113,21 +123,21 @@ vim.lsp.config("gopls", {
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities = require('blink.cmp').get_lsp_capabilities(capabilities)
 
-vim.lsp.config("clangd", {
-    cmd = {
-        "clangd",
-        -- glob, not g++: pico C sources are built with arm-none-eabi-gcc, and
-
-        -- clangd only queries drivers this pattern matches
-        "--query-driver=/usr/bin/arm-none-eabi-*",
-        -- no --compile-commands-dir: clangd searches upward from each file, so
-        -- nested projects each find their own compile_commands.json
-        "--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 80}",
-    },
-    init_options = {
-        fallbackFlags = { "-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror" },
-    },
-})
+-- vim.lsp.config("clangd", {
+--     cmd = {
+--         "clangd",
+--         -- glob, not g++: pico C sources are built with arm-none-eabi-gcc, and
+--
+--         -- clangd only queries drivers this pattern matches
+--         "--query-driver=/usr/bin/arm-none-eabi-*",
+--         -- no --compile-commands-dir: clangd searches upward from each file, so
+--         -- nested projects each find their own compile_commands.json
+--         "--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 80}",
+--     },
+--     init_options = {
+--         fallbackFlags = { "-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror" },
+--     },
+-- })
 
 vim.lsp.config("postgres_lsp", {
     cmd = { "postgres-language-server", "lsp-proxy" },

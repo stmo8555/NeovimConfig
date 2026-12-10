@@ -57,8 +57,6 @@ set("n", "n", "nzzzv", { desc = "Next search result and center cursor" })
 set("n", "N", "Nzzzv", { desc = "Previous search result and center cursor" })
 
 
-set("n", "<leader>m", function() require("arena").toggle() end, { desc = "Toggle Arena" })
-
 vim.keymap.set('n', 'gz', function()
     if vim.g.pane_zoomed then
         vim.cmd('wincmd =')
