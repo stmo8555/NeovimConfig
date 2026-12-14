@@ -17,10 +17,6 @@ vim.pack.add({
 require("aerial").setup()
 vim.keymap.set("n", "<leader>m", ":AerialToggle<cr>",{})
 
-vim.api.nvim_create_user_command("VimPackUpdate", function()
-    vim.pack.update()
-end, {})
-
 require('blink.cmp').setup({
     fuzzy = { implementation = "prefer_rust" },
 

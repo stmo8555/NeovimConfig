@@ -30,3 +30,7 @@ vim.cmd.colorscheme('catppuccin')
 
 vim.cmd("packadd nvim.undotree")
 vim.keymap.set('n', '<leader>u', vim.cmd.Undotree, { noremap = true })
+
+vim.pack.add({ "file://" .. vim.fn.expand("~/refactorer.nvim") })
+-- vim.opt.runtimepath:prepend(vim.fn.expand("~/refactorer.nvim"))
+require("refactorer").setup()
